@@ -5,12 +5,25 @@ list what you can teach and what you want to learn, find someone with a
 matching skill, send them a session request, and rate the session once it's
 done.
 
+**Live app:** https://zen-peer-tutoring.antideploy.app/
+
+**Demo video:** https://youtu.be/kvaKgG9pbtU
+
+## Team
+
+Built for CSE326 by:
+
+- Soham Ghosh (12621366)
+- Akanksha Jha (12620945)
+- Rehan (12618434)
+
 ## Tech stack
 
 - Frontend: plain HTML/CSS/JS, no framework, no build step
 - Backend: Supabase (Postgres + Auth + Row Level Security), called straight
   from the browser with `@supabase/supabase-js`
-- Hosting: AWS Amplify (link below), would work fine on GitHub Pages too
+- Hosting: Antideploy (main link), with the older AWS Amplify deployment
+  still up as a backup. Any static host works, GitHub Pages included
 
 ## Features
 
@@ -22,6 +35,11 @@ done.
 - Direct messaging between any two students, updates live using Supabase
   Realtime (no refresh needed)
 - Admin page: stats, user list, all requests, remove a user
+- Six languages from the header picker: English, Hindi, Bengali, Punjabi,
+  Marathi and Tamil
+- Light and dark mode
+- New accounts are confirmed automatically, so you land on the dashboard
+  straight after signing up
 - The important rules are enforced in the database with Row Level Security,
   not just hidden in the UI:
   - you can only edit your own profile
@@ -31,9 +49,18 @@ done.
 
 ## Live deployment
 
-Deployed on AWS Amplify: https://main.d1lbffpnvsb54h.amplifyapp.com/
+| Where | Link |
+|---|---|
+| Antideploy (main) | https://zen-peer-tutoring.antideploy.app/ |
+| AWS Amplify (backup) | https://main.d1lbffpnvsb54h.amplifyapp.com/ |
 
-This isn't connected to GitHub, so it won't auto-update on new pushes. To
+Both serve the same static files and talk to the same Supabase project, so
+if one host is down the other still works.
+
+**Antideploy:** the app config is in `.antideploy.json`. To ship a new
+version, redeploy the project to the same Antideploy app.
+
+**AWS Amplify:** this isn't connected to GitHub, so it won't auto-update on new pushes. To
 push a new version, redeploy the `main` branch zip to the same Amplify app
 (`appId: d1lbffpnvsb54h`, `us-east-1`). Connecting the repo through the
 Amplify console would give proper auto-deploy on push, just wasn't set up
@@ -57,7 +84,9 @@ peer-tutoring-marketplace/
 │   ├── config.js        Supabase client (URL + anon key)
 │   ├── app.js            Shared helpers
 │   ├── nav.js             Nav bar + auth guards
-│   ├── auth.js             Login/register logic
+│   ├── login.js            Log in
+│   ├── register.js          Sign up (auto sign-in after register)
+│   ├── i18n.js               Translations + language picker
 │   ├── messages.js          Messaging + Realtime
 │   └── dashboard.js, profile.js, browse.js, requests.js, admin.js
 └── supabase/schema.sql  DB schema, RLS policies & triggers
@@ -77,9 +106,9 @@ Already pointed at our live Supabase project in `js/config.js`. The anon key
 in there is public and fine to commit, the real security is the RLS policies
 in `supabase/schema.sql`, not the key being secret.
 
-Before demoing, turn off "Confirm email" in the Supabase dashboard
-(Authentication → Providers → Email), otherwise new signups can't log in
-until they click a confirmation link.
+You don't need to turn off "Confirm email" in Supabase anymore. A trigger in
+`schema.sql` (`auto_confirm_email`) confirms new accounts as soon as they're
+created.
 
 ### Making yourself admin
 
